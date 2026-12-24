@@ -1,0 +1,8 @@
+fastapi
+pydantic[email]
+uvicorn[standard]
+sqlalchemy>=2
+psycopg[binary]
+argon2-cffi
+pytest
+httpx

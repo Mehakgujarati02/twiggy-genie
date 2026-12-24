@@ -1,0 +1,59 @@
+from datetime import datetime
+
+from sqlalchemy import ForeignKey, func
+from sqlalchemy.dialects.postgresql import ARRAY
+from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.types import DateTime, String
+
+from .db import Base
+
+
+class Restaurant(Base):
+    __tablename__ = "restaurants"
+    id: Mapped[str] = mapped_column(primary_key=True)
+    name: Mapped[str]
+    city: Mapped[str] = mapped_column(index=True)
+    cuisine: Mapped[str]
+    description: Mapped[str]  # untrusted text: never send to the model
+    lat: Mapped[float]
+    lng: Mapped[float]
+    rating: Mapped[float]
+    open_hours: Mapped[str]
+    is_open: Mapped[bool]
+    price_band: Mapped[int]
+
+
+class Dish(Base):
+    __tablename__ = "dishes"
+    id: Mapped[str] = mapped_column(primary_key=True)
+    restaurant_id: Mapped[str] = mapped_column(ForeignKey("restaurants.id"), index=True)
+    name: Mapped[str]
+    veg_type: Mapped[str]
+    jain_friendly: Mapped[bool]
+    spice_level: Mapped[int]
+    allergens: Mapped[list[str]] = mapped_column(ARRAY(String))
+    price: Mapped[int]
+    prep_minutes: Mapped[int]
+    rating: Mapped[float]
+
+
+class User(Base):
+    __tablename__ = "users"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    email: Mapped[str] = mapped_column(unique=True)
+    password_hash: Mapped[str]
+    city: Mapped[str]
+    address: Mapped[str] = mapped_column(default="")
+    lat: Mapped[float]
+    lng: Mapped[float]
+    diet: Mapped[str]
+    allergens: Mapped[list[str]] = mapped_column(ARRAY(String))
+    budget: Mapped[int]
+
+
+class Token(Base):
+    __tablename__ = "tokens"
+    token_hash: Mapped[str] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
