@@ -5,9 +5,13 @@ Food-ordering agent: Commerce API + MCP server (Python) and the Genie web app.
 ##Day 1 built the foundation:
 
 Data: 120 restaurants and 3,000 dishes load into Postgres.
+
 Accounts: users can sign up and log in, with diet, allergens, city and budget saved.
+
 Test token: /api/eval/token creates a new user for the judges' automated tests.
+
 Security: only hashes of passwords and tokens are stored.
+
 Tests: 2 tests pass on a local Postgres.
 
 ## Run the backend
