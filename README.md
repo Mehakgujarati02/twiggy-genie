@@ -14,6 +14,9 @@ Security: only hashes of passwords and tokens are stored.
 
 Tests: 2 tests pass on a local Postgres.
 
+
+#day 2 
+
 ## Run the backend
 
     cp .env.example .env        # set DATABASE_URL, then: export $(cat .env)
