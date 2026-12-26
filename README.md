@@ -15,7 +15,23 @@ Security: only hashes of passwords and tokens are stored.
 Tests: 2 tests pass on a local Postgres.
 
 
-#day 2 
+#Day 2: commerce logic (the most important day)
+
+Search with filters: cuisine, veg, price, rating, ETA.
+
+ETA = prep time + distance travel time.
+
+Menus and carts (one cart per user).
+
+Guardrails: allergen, diet, closed restaurant.
+
+Preview and place order: confirmation id that expires and works once; extra confirmation above Rs 2,000.
+
+Order status simulator, tracking, cancelling.
+
+Tests for each rule.
+
+Done when: an order can go from search to delivered, and unsafe orders are refused.
 
 ## Run the backend
 
