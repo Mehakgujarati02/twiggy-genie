@@ -3,6 +3,7 @@ from typing import Literal
 
 from argon2.exceptions import VerificationError
 from fastapi import Depends, FastAPI, HTTPException
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -11,8 +12,17 @@ from sqlalchemy.orm import Session
 from .auth import city_centre, current_user, hasher, issue_token
 from .db import get_db
 from .models import User
+from .routes import router
+from .rules import CommerceError
 
 app = FastAPI(title="Twiggy Commerce API")
+app.include_router(router)
+
+
+@app.exception_handler(CommerceError)
+def commerce_error(_, error: CommerceError):
+    status = 404 if error.code == "NOT_FOUND" else 409
+    return JSONResponse({"code": error.code, "message": error.message, **error.extra}, status)
 
 Diet = Literal["veg", "jain", "eggetarian", "nonveg"]
 Allergen = Literal["dairy", "gluten", "soy", "peanut", "tree_nut", "egg", "shellfish"]
