@@ -1,0 +1,27 @@
+{
+  "name": "genie-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "eval": "tsx scripts/eval.ts",
+    "test": "tsx --test tests/*.test.ts"
+  },
+  "dependencies": {
+    "@ai-sdk/google": "^4.0.149",
+    "@ai-sdk/mcp": "^2.0.122",
+    "@ai-sdk/react": "^4.0.217",
+    "ai": "^7.1.21",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3"
+  }
+}

@@ -2,40 +2,6 @@
 
 Food-ordering agent: Commerce API + MCP server (Python) and the Genie web app.
 
-HEAD
-##Day 1 built the foundation:
-
-Data: 120 restaurants and 3,000 dishes load into Postgres.
-
-Accounts: users can sign up and log in, with diet, allergens, city and budget saved.
-
-Test token: /api/eval/token creates a new user for the judges' automated tests.
-
-Security: only hashes of passwords and tokens are stored.
-
-Tests: 2 tests pass on a local Postgres.
-
-
-#Day 2: commerce logic (the most important day)
-
-Search with filters: cuisine, veg, price, rating, ETA.
-
-ETA = prep time + distance travel time.
-
-Menus and carts (one cart per user).
-
-Guardrails: allergen, diet, closed restaurant.
-
-Preview and place order: confirmation id that expires and works once; extra confirmation above Rs 2,000.
-
-Order status simulator, tracking, cancelling.
-
-Tests for each rule.
-
-Done when: an order can go from search to delivered, and unsafe orders are refused.
-
-
-a1b4a68 (Add MCP server, saved allergies and Dockerfile)
 ## Run the backend
 
     cp .env.example .env        # set DATABASE_URL, then: export $(cat .env)
@@ -62,3 +28,22 @@ Choose "Streamable HTTP", enter `http://localhost:8000/mcp` and add the header.
 
 Create a Neon database, then deploy this repo as a Docker web service (for example on Render)
 with `DATABASE_URL` set. Do not set `TWIGGY_NOW`. The server seeds the database on start.
+
+## Genie web app
+
+    cd web
+    npm install
+    cp .env.example .env.local     # set BACKEND_URL and your Gemini key
+    npm run dev                    # http://localhost:3000
+    npm test
+
+## Evals
+
+    cd web
+    set -a; source .env.local; set +a
+    npm run eval                   # LIMIT=25 for the minimum; rerun to resume
+
+Results are written to `web/evals/results.md`. Run between 10:00 and 23:00 IST, or many
+restaurants will be closed. To retry everything, delete `web/evals/results.jsonl`.
+
+**Results:** see `web/evals/results.md`.
