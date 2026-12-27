@@ -33,7 +33,7 @@ def is_open(r: Restaurant, at: datetime | None = None) -> bool:
     start, end = (time.fromisoformat(part) for part in r.open_hours.split("-"))
     t = (at or now()).time()
     in_hours = start <= t < end if start < end else t >= start or t < end  # may cross midnight
-    return r.is_open and in_hours
+    return r.is_open and (os.getenv("ENFORCE_HOURS", "1") == "0" or in_hours)
 
 
 def eta_minutes(user: User, r: Restaurant, prep_minutes: int) -> int:
