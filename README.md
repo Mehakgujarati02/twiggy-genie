@@ -37,6 +37,10 @@ Endpoint: `/mcp` (Streamable HTTP), header `Authorization: Bearer <token>`. Get 
 
 Choose "Streamable HTTP", enter `http://localhost:8000/mcp` and add the header.
 
+## Opening hours
+By default, a restaurant is closed if `is_open` is false or the time (IST) is outside its `open_hours`.
+The live demo sets `ENFORCE_HOURS=0`, so only `is_open: false` restaurants are blocked.
+
 ## Deploy
 
 Create a Neon database, then deploy this repo as a Docker web service (for example on Render)
