@@ -59,4 +59,22 @@ with `DATABASE_URL` set. Do not set `TWIGGY_NOW`. The server seeds the database 
 Results are written to `web/evals/results.md`. Run between 10:00 and 23:00 IST, or many
 restaurants will be closed. To retry everything, delete `web/evals/results.jsonl`.
 
-**Results:** see `web/evals/results.md`.
+## AI usage log
+I built this project with Claude (Anthropic, `claude-sonnet-5-6`) as my coding assistant.
+Claude wrote most of the code, tests and documentation. Gemini is the model inside Genie.
+
+| Date (2026) | What Claude helped with | What I did |
+|---|---|---|
+| 24 Dec | Plan, data model, seed script, auth | Chose Python, Postgres, Gemini and Vercel AI SDK |
+| 25 Dec | Search, cart, orders, safety rules, tests | Committed the code |
+| 26 Dec | MCP server, saved allergies, Dockerfile | Committed the code |
+| 27 Dec | Genie web app, eval script, debugging | Set up Neon, Render, Vercel and API keys; tested the MCP server and live app; ran the evals |
+
+Changes made after testing:
+- Chat errors were hidden, so they are now logged and shown.
+- Evals showed Genie acting on a vague request, then only suggesting dishes, so the prompt was changed.
+- Opening-hours enforcement was made switchable (`ENFORCE_HOURS`).
+
+##**Results:** see `web/evals/results.md`.
+
+
