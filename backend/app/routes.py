@@ -14,6 +14,7 @@ class CartAdd(BaseModel):
     dish_id: str
     quantity: int = Field(1, ge=-50, le=50)
     replace_cart: bool = False
+    exclude_allergens: list[str] | None = None
 
 
 class Place(BaseModel):

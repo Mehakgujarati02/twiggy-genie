@@ -2,6 +2,7 @@
 
 Food-ordering agent: Commerce API + MCP server (Python) and the Genie web app.
 
+HEAD
 ##Day 1 built the foundation:
 
 Data: 120 restaurants and 3,000 dishes load into Postgres.
@@ -33,6 +34,8 @@ Tests for each rule.
 
 Done when: an order can go from search to delivered, and unsafe orders are refused.
 
+
+a1b4a68 (Add MCP server, saved allergies and Dockerfile)
 ## Run the backend
 
     cp .env.example .env        # set DATABASE_URL, then: export $(cat .env)
@@ -46,3 +49,16 @@ Done when: an order can go from search to delivered, and unsafe orders are refus
 
     curl -X POST localhost:8000/api/eval/token -H 'content-type: application/json' \
       -d '{"diet":"veg","allergens":["peanut"],"city":"Pune","budget":400}'
+
+## MCP server
+
+Endpoint: `/mcp` (Streamable HTTP), header `Authorization: Bearer <token>`. Get a token as above.
+
+    npx @modelcontextprotocol/inspector
+
+Choose "Streamable HTTP", enter `http://localhost:8000/mcp` and add the header.
+
+## Deploy
+
+Create a Neon database, then deploy this repo as a Docker web service (for example on Render)
+with `DATABASE_URL` set. Do not set `TWIGGY_NOW`. The server seeds the database on start.

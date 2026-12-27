@@ -86,3 +86,10 @@ class Order(Base):
     eta_minutes: Mapped[int]
     cancelled: Mapped[bool] = mapped_column(default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class Avoidance(Base):
+    """An allergy the user mentioned after signup. Enforced like a profile allergen."""
+    __tablename__ = "avoidances"
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    allergen: Mapped[str] = mapped_column(primary_key=True)

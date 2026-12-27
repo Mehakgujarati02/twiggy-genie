@@ -1,4 +1,5 @@
 import secrets
+from contextlib import asynccontextmanager
 from typing import Literal
 
 from argon2.exceptions import VerificationError
@@ -11,11 +12,18 @@ from sqlalchemy.orm import Session
 
 from .auth import city_centre, current_user, hasher, issue_token
 from .db import get_db
+from .mcp_server import RequireToken, mcp, mcp_app
 from .models import User
 from .routes import router
 from .rules import CommerceError
 
-app = FastAPI(title="Twiggy Commerce API")
+@asynccontextmanager
+async def lifespan(_):
+    async with mcp.session_manager.run():
+        yield
+
+
+app = FastAPI(title="Twiggy Commerce API", lifespan=lifespan)
 app.include_router(router)
 
 
@@ -104,3 +112,6 @@ def eval_token(body: Profile, db: Session = Depends(get_db)):
 @app.get("/api/me", response_model=ProfileOut)
 def me(user: User = Depends(current_user)):
     return ProfileOut.model_validate(user, from_attributes=True)
+
+
+app.mount("/", RequireToken(mcp_app))

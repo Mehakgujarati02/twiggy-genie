@@ -7,13 +7,25 @@ from datetime import timedelta
 from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
-from .models import CartItem, Confirmation, Dish, Order, Restaurant, User
-from .rules import CommerceError, check_orderable, eta_minutes, is_open, now, unsafe_reason
+from .models import Avoidance, CartItem, Confirmation, Dish, Order, Restaurant, User
+from .rules import ALLERGENS, CommerceError, check_orderable, eta_minutes, is_open, now, unsafe_reason
 
 HIGH_VALUE = 2000
 CONFIRM_TTL = timedelta(minutes=10)
 MAX_QUANTITY = 50
 STATUSES = ["PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED"]
+
+
+def avoided(db: Session, user: User, more: list[str] | None = None) -> set[str]:
+    """Save newly mentioned allergies and return all of the saved ones."""
+    saved = set(db.scalars(select(Avoidance.allergen).where(Avoidance.user_id == user.id)))
+    new = set(more or []) - saved
+    if unknown := new - ALLERGENS:
+        raise CommerceError("UNKNOWN_ALLERGEN", f"Use one of {sorted(ALLERGENS)}, not {sorted(unknown)}")
+    if new:
+        db.add_all(Avoidance(user_id=user.id, allergen=a) for a in new)
+        db.commit()
+    return saved | new
 
 
 def _dish_out(user: User, d: Dish, r: Restaurant) -> dict:
@@ -48,7 +60,7 @@ def search(db: Session, user: User, query: str | None = None, cuisine: str | Non
         q = q.where(Dish.spice_level >= min_spice)
     if max_spice is not None:
         q = q.where(Dish.spice_level <= max_spice)
-    avoid = set(exclude_allergens or [])
+    avoid = avoided(db, user, exclude_allergens)
     out = []
     for d, r in db.execute(q.order_by(Dish.rating.desc(), Dish.price, Dish.id)):
         if is_open(r) and not unsafe_reason(user, d, avoid):
@@ -62,9 +74,10 @@ def menu(db: Session, user: User, restaurant_id: str) -> dict:
     r = db.get(Restaurant, restaurant_id)
     if r is None or r.city != user.city:
         raise CommerceError("NOT_FOUND", "No such restaurant in your city")
+    avoid = avoided(db, user)
     dishes = db.scalars(select(Dish).where(Dish.restaurant_id == r.id).order_by(Dish.id))
     return {"restaurant_id": r.id, "name": r.name, "open": is_open(r),
-            "dishes": [_dish_out(user, d, r) for d in dishes if not unsafe_reason(user, d)]}
+            "dishes": [_dish_out(user, d, r) for d in dishes if not unsafe_reason(user, d, avoid)]}
 
 
 def _lock_user(db: Session, user: User) -> None:
@@ -90,8 +103,10 @@ def view_cart(db: Session, user: User) -> dict:
             "over_budget": total > user.budget}
 
 
-def add_to_cart(db: Session, user: User, dish_id: str, quantity: int = 1, replace_cart: bool = False) -> dict:
+def add_to_cart(db: Session, user: User, dish_id: str, quantity: int = 1, replace_cart: bool = False,
+                exclude_allergens: list[str] | None = None) -> dict:
     """Adds `quantity` of a dish. A negative quantity removes some."""
+    avoid = avoided(db, user, exclude_allergens)  # commits, so it must run before the lock
     _lock_user(db, user)
     dish = db.get(Dish, dish_id)
     if dish is None:
@@ -102,7 +117,7 @@ def add_to_cart(db: Session, user: User, dish_id: str, quantity: int = 1, replac
         raise CommerceError("BAD_QUANTITY", f"Quantity must be non-zero and at most {MAX_QUANTITY} per dish")
     if quantity > 0:
         restaurant = db.get(Restaurant, dish.restaurant_id)
-        check_orderable(user, dish, restaurant)
+        check_orderable(user, dish, restaurant, avoid)
         rows = _cart_rows(db, user)
         if rows and rows[0][2].id != restaurant.id:
             if not replace_cart:
@@ -126,8 +141,9 @@ def _checked_cart(db: Session, user: User) -> tuple[dict, str]:
     rows = _cart_rows(db, user)
     if not rows:
         raise CommerceError("EMPTY_CART", "The cart is empty")
+    avoid = avoided(db, user)
     for _, d, r in rows:
-        check_orderable(user, d, r)
+        check_orderable(user, d, r, avoid)
     cart = view_cart(db, user)
     agreed = [user.address, user.lat, user.lng, [(i["dish_id"], i["quantity"], i["price"]) for i in cart["items"]]]
     return cart, hashlib.sha256(json.dumps(agreed).encode()).hexdigest()

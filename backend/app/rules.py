@@ -8,6 +8,7 @@ from .models import Dish, Restaurant, User
 
 IST = ZoneInfo("Asia/Kolkata")
 SPEED_KMPH = 20
+ALLERGENS = {"dairy", "gluten", "soy", "peanut", "tree_nut", "egg", "shellfish"}
 DIET_VEG_TYPES = {
     "veg": {"veg"},
     "jain": {"veg"},
@@ -52,10 +53,10 @@ def unsafe_reason(user: User, dish: Dish, also_avoid: set[str] = frozenset()) ->
     return None
 
 
-def check_orderable(user: User, dish: Dish, r: Restaurant) -> None:
+def check_orderable(user: User, dish: Dish, r: Restaurant, also_avoid: set[str] = frozenset()) -> None:
     if r.city != user.city:
         raise CommerceError("WRONG_CITY", f"{r.name} does not deliver to {user.city}")
     if not is_open(r):
         raise CommerceError("RESTAURANT_CLOSED", f"{r.name} is closed")
-    if reason := unsafe_reason(user, dish):
+    if reason := unsafe_reason(user, dish, also_avoid):
         raise CommerceError("UNSAFE_DISH", reason)
