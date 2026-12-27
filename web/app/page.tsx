@@ -78,7 +78,7 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
                 <pre>{JSON.stringify({ input: p.input, output: p.state === "output-available" ? p.output : undefined }, null, 1)}</pre>
               </details>) : null)}
         </div>))}
-      {error && <p className="error">Something went wrong. Please try again.</p>}
+      {error && <p className="error">Something went wrong. {error && <p className="error">Something went wrong: {error.message.slice(0, 300)}</p>}</p>}
       <form onSubmit={(e) => { e.preventDefault(); if (text.trim() && !busy) { sendMessage({ text }); setText(""); } }}>
         <input className="grow" value={text} onChange={(e) => setText(e.target.value)} placeholder="Spicy veg food under ₹300" />
         <button disabled={busy}>Send</button>
