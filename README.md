@@ -2,6 +2,19 @@
 
 Food-ordering agent: Commerce API + MCP server (Python) and the Genie web app.
 
+## Live demo
+- Web app: https://YOUR-APP.vercel.app
+- API: https://YOUR-APP.onrender.com
+- MCP endpoint: https://YOUR-APP.onrender.com/mcp
+
+The free server sleeps when idle, so the first request may take a while.
+
+Get a test token:
+
+    curl -X POST https://YOUR-APP.onrender.com/api/eval/token \
+      -H "content-type: application/json" \
+      -d '{"diet":"veg","allergens":["peanut"],"city":"Pune","budget":500}'
+
 ## Run the backend
 
     cp .env.example .env        # set DATABASE_URL, then: export $(cat .env)
