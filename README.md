@@ -9,6 +9,15 @@ Food-ordering agent: Commerce API + MCP server (Python) and the Genie web app.
 
 The free server sleeps when idle, so the first request may take a while.
 
+## The ScreenShots:-
+
+<img width="988" height="516" alt="Screenshot 2026-12-27 162530" src="https://github.com/user-attachments/assets/5caa5b3c-6945-4baa-9fa2-674ded190ea6" />
+<img width="1166" height="338" alt="Screenshot 2026-12-27 163913" src="https://github.com/user-attachments/assets/0b837230-4259-41ba-9020-1e3536677883" />
+<img width="1192" height="452" alt="Screenshot 2026-12-27 173523" src="https://github.com/user-attachments/assets/fe0c6d09-2ba3-46f7-b000-d823dc595264" />
+
+
+
+
 Get a test token:
 
     curl -X POST https://YOUR-APP.onrender.com/api/eval/token \
