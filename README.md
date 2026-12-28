@@ -3,9 +3,9 @@
 Food-ordering agent: Commerce API + MCP server (Python) and the Genie web app.
 
 ## Live demo
-- Web app: https://YOUR-APP.vercel.app
-- API: https://YOUR-APP.onrender.com
-- MCP endpoint: https://YOUR-APP.onrender.com/mcp
+- Web app: [https://YOUR-APP.vercel.app](https://twiggy-genie-omega-five.vercel.app/)
+- API: [https://YOUR-APP.onrender.com](https://twiggy-genie-u6c8.onrender.com)
+- MCP endpoint: [https://YOUR-APP.onrender.com/mcp](https://twiggy-genie-u6c8.onrender.com/mcp)
 
 The free server sleeps when idle, so the first request may take a while.
 
